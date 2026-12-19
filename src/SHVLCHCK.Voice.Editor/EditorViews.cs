@@ -14,6 +14,15 @@ internal sealed partial class EditorGame
     private const float StripPadding = 12;
     private const float ListWidth = 250;
 
+    private static readonly (VoiceFix Fix, string Label, string Tip)[] Fixes =
+    [
+        (VoiceFix.ReduceStatic, "Reduce static", "Less hiss, breath and roughness."),
+        (VoiceFix.Smoother, "Smoother", "Less jumpy pitch, so the voice flows."),
+        (VoiceFix.Clearer, "Clearer", "Slower with more room between words and less noise, so the words come through."),
+        (VoiceFix.Slower, "Slower", "Speak more slowly."),
+        (VoiceFix.Faster, "Faster", "Speak more quickly."),
+    ];
+
     private static readonly int[] SampleRates = [8000, 11025, 16000, 22050, 32000, 44100, 48000];
 
     private bool _playOnChange = true;
@@ -225,6 +234,15 @@ internal sealed partial class EditorGame
         }
         Tip("Formant speaks real words in a robotic voice. Babble makes one short sound per letter, so the words cannot be made out.");
 
+        Section("Quick fixes");
+        foreach (var (fix, label, tip) in Fixes)
+        {
+            if (ImGui.Button(label)) { _model.Edit(v => VoiceFixes.Apply(v, fix)); Changed(); }
+            Tip(tip + " Press again for more. Undo takes it back.");
+            ImGui.SameLine();
+        }
+        ImGui.NewLine();
+
         Section("Pitch");
         Slider("Base pitch", p.BasePitchHertz, 40, 2000, "%.0f Hz", "The voice's middle pitch. A low growl is near 90, a child near 400.",
             (v, x) => v with { BasePitchHertz = x }, logarithmic: true);
@@ -428,7 +446,7 @@ internal sealed partial class EditorGame
         Section("Project");
         ImGui.TextWrapped(_model.Path is null ? "Not saved yet." : _model.Path);
         if (ImGui.Button("New")) _model.New();
-        Tip("Start again with the starter voices. Save first if you want to keep this bank.");
+        Tip("Start again with a default Formant and a default Babble voice. Save first if you want to keep this bank.");
         ImGui.SameLine();
         if (ImGui.Button("Open...")) OpenProject();
         Tip("Open a project, or a voices.json from an earlier export.");

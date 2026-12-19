@@ -33,7 +33,7 @@ public class VoicesFileTests
     {
         var json = VoicesFile.ToJson(VoiceBank.Starter());
         Assert.Throws<InvalidDataException>(() => VoicesFile.FromJson(json.Replace("\"version\": 1", "\"version\": 99")));
-        Assert.Throws<InvalidDataException>(() => VoicesFile.FromJson(json.Replace("\"hertz\": 95", "\"hertz\": 5")));
+        Assert.Throws<InvalidDataException>(() => VoicesFile.FromJson(json.Replace("\"hertz\": 120", "\"hertz\": 5")));
         Assert.Throws<InvalidDataException>(() => VoicesFile.FromJson("not json"));
     }
 
@@ -41,8 +41,37 @@ public class VoicesFileTests
     public void DuplicateNamesAreRefusedAndUniqueNamesAreMade()
     {
         var bank = VoiceBank.Starter();
-        Assert.Equal("Zombie 2", bank.UniqueName("Zombie"));
-        bank.Voices.Add(new NamedVoice { Name = "zombie", Profile = bank.Voices[0].Profile });
+        Assert.Equal("Formant 2", bank.UniqueName("Formant"));
+        bank.Voices.Add(new NamedVoice { Name = "formant", Profile = bank.Voices[0].Profile });
         Assert.Throws<InvalidDataException>(() => bank.Validate("x"));
+    }
+}
+
+public class VoiceFixesTests
+{
+    [Theory]
+    [InlineData(VoiceFix.ReduceStatic)]
+    [InlineData(VoiceFix.Smoother)]
+    [InlineData(VoiceFix.Clearer)]
+    [InlineData(VoiceFix.Slower)]
+    [InlineData(VoiceFix.Faster)]
+    public void EveryFixChangesTheVoiceAndKeepsItValid(VoiceFix fix)
+    {
+        foreach (var voice in VoiceBank.Starter().Voices)
+        {
+            var fixedVoice = VoiceFixes.Apply(voice.Profile, fix);
+            Assert.NotEqual(voice.Profile, fixedVoice);
+            // Pressed again and again, it never leaves the allowed ranges.
+            for (var i = 0; i < 50; i++) fixedVoice = VoiceFixes.Apply(fixedVoice, fix);
+            fixedVoice.Validate(voice.Name, "test");
+        }
+    }
+
+    [Fact]
+    public void ReduceStaticLowersBreathAndJitter()
+    {
+        var p = VoiceBank.DefaultProfile(VoiceEngine.Formant);
+        var q = VoiceFixes.Apply(p, VoiceFix.ReduceStatic);
+        Assert.True(q.NoiseFraction < p.NoiseFraction && q.Jitter < p.Jitter);
     }
 }

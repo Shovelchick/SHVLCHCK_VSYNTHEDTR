@@ -213,7 +213,7 @@ public class FormantSpeechTests
     [Fact]
     public void StartOfStayIsNotHarsh()
     {
-        VoiceProfile voice = VoiceBank.Starter().Find("Lady")!.Profile;
+        VoiceProfile voice = VoiceBank.Starter().Find("Formant")!.Profile;
         short[] samples = Say("Stay", voice);
         int window = Rate / 20;
         double hiss = Rms(samples[..window]);

@@ -254,7 +254,7 @@ internal sealed partial class EditorGame : Xna.Game
     {
         const int Settle = 12;
         var step = _frame / Settle;
-        if (_frame == 6) _model.Speak("Brains. We want brains.");
+        if (_frame == 6) _model.Speak("Hello there.");
         if (_frame % Settle == 0 && step >= 1 && step <= TourPages.Length)
         {
             _captures.Add(Capture(width, height));

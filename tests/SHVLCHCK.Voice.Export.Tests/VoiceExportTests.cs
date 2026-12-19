@@ -45,7 +45,7 @@ public class VoiceExportTests
             var names = zip.Entries.Select(e => e.FullName).ToList();
             Assert.Contains("Test_Pack/voices.json", names);
             Assert.Contains("Test_Pack/README.md", names);
-            Assert.Contains("Test_Pack/previews/Zombie.wav", names);
+            Assert.Contains("Test_Pack/previews/Formant.wav", names);
         }
         finally { File.Delete(path); }
     }

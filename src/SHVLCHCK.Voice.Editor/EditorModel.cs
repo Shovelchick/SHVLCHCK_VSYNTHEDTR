@@ -130,9 +130,7 @@ internal sealed class EditorModel(string projectFolder, string exportFolder, str
     public void AddVoice(VoiceEngine engine)
     {
         var seed = Random.Shared.Next(1, 10000);
-        var profile = engine == VoiceEngine.Formant
-            ? new VoiceProfile(120, 0.1f, VoiceWaveform.Sawtooth, 0.09f, 0.12f, 0.3f, 0.85f, 0.06f, 0.05f, 0.9f, seed, VoiceEngine.Formant)
-            : new VoiceProfile(300, 0.25f, VoiceWaveform.Square, 0.06f, 0.07f, 0.2f, 0.5f, 0.05f, 0.2f, 0.8f, seed);
+        var profile = VoiceBank.DefaultProfile(engine, seed);
         Bank.Voices.Add(new NamedVoice { Name = Bank.UniqueName(engine.ToString()), Profile = profile });
         Selected = Bank.Voices.Count - 1;
         Commit();

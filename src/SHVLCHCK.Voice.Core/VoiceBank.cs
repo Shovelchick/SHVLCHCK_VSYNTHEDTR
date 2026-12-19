@@ -69,18 +69,21 @@ public sealed class VoiceBank
         return this;
     }
 
-    /// <summary>The voices Dungine's game shipped with, as a starting point.</summary>
-    /// <returns>A bank with four voices.</returns>
+    /// <summary>The default formant and babble profiles, which new voices start from.</summary>
+    /// <param name="engine">How the voice speaks.</param>
+    /// <param name="seed">The voice's seed.</param>
+    /// <returns>The profile.</returns>
+    public static VoiceProfile DefaultProfile(VoiceEngine engine, int seed = 1) => engine == VoiceEngine.Formant
+        ? new VoiceProfile(120, 0.1f, VoiceWaveform.Sawtooth, 0.09f, 0.12f, 0.3f, 0.85f, 0.06f, 0.05f, 0.9f, seed, VoiceEngine.Formant)
+        : new VoiceProfile(300, 0.25f, VoiceWaveform.Square, 0.06f, 0.07f, 0.2f, 0.5f, 0.05f, 0.2f, 0.8f, seed);
+
+    /// <summary>A new bank: one default Formant voice and one default Babble voice.</summary>
+    /// <returns>A bank with two voices.</returns>
     public static VoiceBank Starter()
     {
         var bank = new VoiceBank();
-        void Add(string name, VoiceProfile profile, string text) => bank.Voices.Add(new NamedVoice { Name = name, Profile = profile, PreviewText = text });
-        Add("Zombie", new VoiceProfile(95, 0.1f, VoiceWaveform.Sawtooth, 0.11f, 0.18f, 0.4f, 0.85f, 0.12f, 0.05f, 0.8f, 7,
-            VoiceEngine.Formant, 0.85f), "Brains. We want brains.");
-        Add("Lady", new VoiceProfile(210, 0.14f, VoiceWaveform.Sawtooth, 0.09f, 0.18f, 0.3f, 0.85f, 0.06f, 0.05f, 0.9f, 1,
-            VoiceEngine.Formant, 1.15f), "Welcome. Please come in.");
-        Add("Rat", new VoiceProfile(620, 0.35f, VoiceWaveform.Square, 0.045f, 0.05f, 0.12f, 0.5f, 0.08f, 0.3f, 0.55f, 13), "Squeak squeak squeak!");
-        Add("Bat", new VoiceProfile(900, 0.4f, VoiceWaveform.Sine, 0.04f, 0.04f, 0.1f, 0.3f, 0.02f, 0.5f, 0.7f, 21), "Eeek, eeek, eeek.");
+        bank.Voices.Add(new NamedVoice { Name = "Formant", Profile = DefaultProfile(VoiceEngine.Formant), PreviewText = "Hello there. Do you want to hear a story?" });
+        bank.Voices.Add(new NamedVoice { Name = "Babble", Profile = DefaultProfile(VoiceEngine.Babble), PreviewText = "Hello there. Do you want to hear a story?" });
         return bank;
     }
 }
