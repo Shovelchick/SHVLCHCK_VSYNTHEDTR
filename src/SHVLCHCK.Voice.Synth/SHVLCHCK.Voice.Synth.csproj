@@ -13,4 +13,7 @@
   <ItemGroup>
     <InternalsVisibleTo Include="SHVLCHCK.Voice.Synth.Tests" />
   </ItemGroup>
+  <ItemGroup>
+    <EmbeddedResource Include="CommonWords.json" LogicalName="CommonWords.json" />
+  </ItemGroup>
 </Project>

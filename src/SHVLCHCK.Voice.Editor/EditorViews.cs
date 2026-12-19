@@ -321,13 +321,38 @@ internal sealed partial class EditorGame
         ImGui.SameLine();
         var text = voice.PreviewText;
         ImGui.SetNextItemWidth(Math.Max(200, ImGui.GetContentRegionAvail().X - 190));
-        if (ImGui.InputText("##preview", ref text, 400)) voice.PreviewText = text;
+        unsafe
+        {
+            // While the box has focus, note which part of it is highlighted, so the button can act on it after the box loses focus.
+            if (ImGui.InputText("##preview", ref text, 400, ImGuiInputTextFlags.CallbackAlways, NoteSelection)) voice.PreviewText = text;
+        }
         if (ImGui.IsItemDeactivatedAfterEdit()) { _model.Commit(); _model.Speak(); }
         Tip("The words spoken when you press Speak. It is saved with the voice, so a game can show it as a sample.");
         ImGui.SameLine();
         ImGui.Checkbox("Speak on change", ref _playOnChange);
         Tip("Speak the line again each time you let go of a slider or choose a voice.");
+        if (ImGui.Button("Fix pronunciations")) FixPronunciations(voice);
+        Tip("Highlight words in the preview line first. They are given better pronunciations from a built-in list of common words (and their plurals), and the line is spoken again. With nothing highlighted, every word in the line is fixed. Words with no known pronunciation are listed so you can write them on the WORDS tab. Undo takes it back.");
         Waveform(new Vector2(ImGui.GetContentRegionAvail().X, 110));
+    }
+
+    // The highlighted part of the preview line, as byte offsets into its UTF-8 text, noted by the input box's callback.
+    private int _selectionStart, _selectionEnd;
+
+    private unsafe int NoteSelection(ImGuiInputTextCallbackData* data)
+    {
+        (_selectionStart, _selectionEnd) = (data->SelectionStart, data->SelectionEnd);
+        return 0;
+    }
+
+    private void FixPronunciations(NamedVoice voice)
+    {
+        var bytes = System.Text.Encoding.UTF8.GetBytes(voice.PreviewText);
+        var (from, to) = (Math.Min(_selectionStart, _selectionEnd), Math.Max(_selectionStart, _selectionEnd));
+        var highlighted = from < to && to <= bytes.Length;
+        if (highlighted) _model.FixPronunciations(System.Text.Encoding.UTF8.GetString(bytes, from, to - from), "the highlighted words");
+        else _model.FixPronunciations(voice.PreviewText, "the preview line");
+        _selectionStart = _selectionEnd = 0;
     }
 
     private void Waveform(Vector2 size)

@@ -318,6 +318,23 @@ internal sealed class EditorModel(string projectFolder, string exportFolder, str
         }
     }
 
+    /// <summary>Gives the words of a text their better pronunciations, then speaks the line again.</summary>
+    /// <param name="text">The words, such as the highlighted part of the preview line.</param>
+    /// <param name="scope">What the text is, for the message: "the highlighted words" or "the preview line".</param>
+    public void FixPronunciations(string text, string scope)
+    {
+        var words = PronunciationFixer.WordsIn(text);
+        if (words.Count == 0) { Tell($"There are no words in {scope}."); return; }
+        var result = PronunciationFixer.Fix(words, Bank.Pronunciations);
+        if (result.Added.Count > 0) Commit();
+        var parts = new List<string>();
+        if (result.Added.Count > 0) parts.Add($"fixed {string.Join(", ", result.Added.Keys)}");
+        if (result.AlreadyHad.Count > 0) parts.Add($"left {string.Join(", ", result.AlreadyHad)} as already written");
+        if (result.Unknown.Count > 0) parts.Add($"{string.Join(", ", result.Unknown)} {(result.Unknown.Count == 1 ? "has" : "have")} no known better pronunciation, so write {(result.Unknown.Count == 1 ? "it" : "them")} on the WORDS tab");
+        Tell($"Fix pronunciations in {scope}: {string.Join("; ", parts)}.");
+        if (result.Added.Count > 0) Speak();
+    }
+
     /// <summary>Stops the line that is sounding.</summary>
     public void Stop()
     {
