@@ -1,0 +1,22 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <IsPackable>false</IsPackable>
+    <OutputType>WinExe</OutputType>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+    <TargetFramework>net11.0</TargetFramework>
+    <ApplicationIcon>Icon.ico</ApplicationIcon>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="../SHVLCHCK.Voice.Export/SHVLCHCK.Voice.Export.csproj" />
+    <PackageReference Include="MonoGame.Framework.DesktopGL" />
+    <PackageReference Include="Hexa.NET.ImGui" />
+    <EmbeddedResource Include="Icon.bmp" LogicalName="Icon.bmp" />
+    <!-- The fonts and their license are inside the program. -->
+    <EmbeddedResource Include="Assets/Roboto-Regular.ttf" LogicalName="Roboto-Regular.ttf" />
+    <EmbeddedResource Include="Assets/Roboto-Bold.ttf" LogicalName="Roboto-Bold.ttf" />
+    <EmbeddedResource Include="Assets/Roboto-LICENSE.txt" LogicalName="Roboto-LICENSE.txt" />
+  </ItemGroup>
+  <ItemGroup>
+    <InternalsVisibleTo Include="SHVLCHCK.Voice.Editor.Tests" />
+  </ItemGroup>
+</Project>

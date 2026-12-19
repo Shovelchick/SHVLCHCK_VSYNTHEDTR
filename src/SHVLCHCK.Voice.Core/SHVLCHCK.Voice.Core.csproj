@@ -1,0 +1,7 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <Description>Voice profiles, voice banks, the voices.json format and project files.</Description>
+    <IsAotCompatible>true</IsAotCompatible>
+    <TargetFrameworks>net10.0;net11.0</TargetFrameworks>
+  </PropertyGroup>
+</Project>

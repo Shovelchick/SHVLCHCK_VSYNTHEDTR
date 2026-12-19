@@ -1,0 +1,13 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/SHVLCHCK.Voice.Core/SHVLCHCK.Voice.Core.csproj" />
+    <Project Path="src/SHVLCHCK.Voice.Synth/SHVLCHCK.Voice.Synth.csproj" />
+    <Project Path="src/SHVLCHCK.Voice.Export/SHVLCHCK.Voice.Export.csproj" />
+    <Project Path="src/SHVLCHCK.Voice.Editor/SHVLCHCK.Voice.Editor.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/SHVLCHCK.Voice.Core.Tests/SHVLCHCK.Voice.Core.Tests.csproj" />
+    <Project Path="tests/SHVLCHCK.Voice.Synth.Tests/SHVLCHCK.Voice.Synth.Tests.csproj" />
+    <Project Path="tests/SHVLCHCK.Voice.Export.Tests/SHVLCHCK.Voice.Export.Tests.csproj" />
+  </Folder>
+</Solution>

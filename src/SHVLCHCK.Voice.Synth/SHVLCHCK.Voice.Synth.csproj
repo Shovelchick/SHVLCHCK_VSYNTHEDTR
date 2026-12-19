@@ -1,0 +1,16 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <Description>Babble and formant speech synthesis. BCL only, allocation-free per line.</Description>
+    <IsAotCompatible>true</IsAotCompatible>
+    <TargetFrameworks>net10.0;net11.0</TargetFrameworks>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="../SHVLCHCK.Voice.Core/SHVLCHCK.Voice.Core.csproj" />
+  </ItemGroup>
+  <ItemGroup>
+    <Using Include="SHVLCHCK.Voice.Core" />
+  </ItemGroup>
+  <ItemGroup>
+    <InternalsVisibleTo Include="SHVLCHCK.Voice.Synth.Tests" />
+  </ItemGroup>
+</Project>
