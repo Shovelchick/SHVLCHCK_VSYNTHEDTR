@@ -28,10 +28,11 @@ public sealed record TimingPart(float Syllable, float WordGap, float SentenceGap
 /// <param name="Breath">How much breath is mixed in (0 to 1).</param>
 /// <param name="FormantScale">Formant: throat size, 1 is average (0.5 to 2). Babble ignores it.</param>
 /// <param name="Jitter">Formant: how uneven each cycle is (0 to 0.05). Babble ignores it.</param>
+/// <param name="ConsonantHiss">How much of the noise of consonants is heard (0 to 1; 1 if the file leaves it out).</param>
 /// <param name="Volume">This voice's own loudness (0 to 1).</param>
 public sealed record TonePart(
     [property: JsonConverter(typeof(CamelEnumConverter<VoiceWaveform>))] VoiceWaveform Waveform,
-    float VowelStrength, float Breath, float FormantScale, float Jitter, float Volume);
+    float VowelStrength, float Breath, float FormantScale, float Jitter, float Volume, float ConsonantHiss = 1);
 
 /// <summary>The melody of a phrase. Only formant voices use it.</summary>
 /// <param name="Declination">How far the pitch falls over a phrase (0 to 0.6).</param>
@@ -73,7 +74,7 @@ public static class VoicesFile
             return new VoiceEntry(v.Name, p.Engine, p.Seed,
                 new PitchPart(p.BasePitchHertz, p.PitchVariance, p.Glide),
                 new TimingPart(p.SyllableSeconds, p.WordGapSeconds, p.SentenceGapSeconds),
-                new TonePart(p.Waveform, p.VowelStrength, p.NoiseFraction, p.FormantScale, p.Jitter, p.Volume),
+                new TonePart(p.Waveform, p.VowelStrength, p.NoiseFraction, p.FormantScale, p.Jitter, p.Volume, p.ConsonantHiss),
                 new ProsodyPart(p.Declination, p.Accent), v.PreviewText);
         }).ToList();
         var pronunciations = bank.Pronunciations.OrderBy(w => w.Key, StringComparer.OrdinalIgnoreCase).ToDictionary(w => w.Key, w => w.Value);
@@ -106,7 +107,7 @@ public static class VoicesFile
                 PreviewText = v.Preview ?? "",
                 Profile = new VoiceProfile(v.Pitch.Hertz, v.Pitch.Variance, v.Tone.Waveform, v.Timing.Syllable, v.Timing.WordGap,
                     v.Timing.SentenceGap, v.Tone.VowelStrength, v.Tone.Breath, v.Pitch.Glide, v.Tone.Volume, v.Seed, v.Engine,
-                    v.Tone.FormantScale, v.Prosody.Declination, v.Prosody.Accent, v.Tone.Jitter),
+                    v.Tone.FormantScale, v.Prosody.Declination, v.Prosody.Accent, v.Tone.Jitter, v.Tone.ConsonantHiss),
             });
         }
         foreach (var (word, sounds) in parsed.Pronunciations ?? []) bank.Pronunciations[word] = sounds;

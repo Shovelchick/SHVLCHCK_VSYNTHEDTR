@@ -38,6 +38,7 @@ public static class VoiceFixes
         {
             VoiceFix.ReduceStatic => profile with
             {
+                ConsonantHiss = profile.ConsonantHiss * 0.4f,
                 NoiseFraction = profile.NoiseFraction * 0.5f,
                 Jitter = profile.Jitter * 0.5f,
                 VowelStrength = profile.VowelStrength + 0.1f,
@@ -82,6 +83,7 @@ public static class VoiceFixes
             PitchVariance = Math.Clamp(result.PitchVariance, 0, 1),
             Accent = Math.Clamp(result.Accent, 0, 0.5f),
             Jitter = Math.Clamp(result.Jitter, 0, 0.05f),
+            ConsonantHiss = result.ConsonantHiss < 0.03f ? 0 : Math.Clamp(result.ConsonantHiss, 0, 1),
         };
     }
 }

@@ -237,11 +237,21 @@ internal sealed partial class EditorGame
         Section("Quick fixes");
         foreach (var (fix, label, tip) in Fixes)
         {
-            if (ImGui.Button(label)) { _model.Edit(v => VoiceFixes.Apply(v, fix)); Changed(); }
+            if (ImGui.Button(label))
+            {
+                _model.Edit(v => VoiceFixes.Apply(v, fix));
+                var now = _model.Voice!.Profile;
+                _model.Tell(fix == VoiceFix.ReduceStatic
+                    ? $"Reduce static: consonant hiss {now.ConsonantHiss:F2}, breath {now.NoiseFraction:F2}, jitter {now.Jitter:F3}."
+                    : $"{label} applied.");
+                Changed();
+            }
             Tip(tip + " Press again for more. Undo takes it back.");
             ImGui.SameLine();
         }
         ImGui.NewLine();
+        Slider("Consonant hiss", p.ConsonantHiss, 0, 1, "%.2f", "How much of the rushing and bursting noise of consonants (h, th, s, t, d) is heard. Lower is smoother; 0 removes it.",
+            (v, x) => v with { ConsonantHiss = x });
 
         Section("Pitch");
         Slider("Base pitch", p.BasePitchHertz, 40, 2000, "%.0f Hz", "The voice's middle pitch. A low growl is near 90, a child near 400.",

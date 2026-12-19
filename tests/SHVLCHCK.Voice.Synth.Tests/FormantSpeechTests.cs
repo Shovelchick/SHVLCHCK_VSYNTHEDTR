@@ -347,3 +347,38 @@ public class FormantSpeechTests
     }
 
 }
+
+public class ConsonantHissTests
+{
+    private static double Rms(short[] samples, int from, int count) =>
+        Math.Sqrt(samples.Skip(from).Take(count).Average(s => (double)s * s));
+
+    private static short[] Say(string text, VoiceProfile voice)
+    {
+        var samples = new short[VoiceSynthesizer.SampleCount(text, voice, 22050)];
+        VoiceSynthesizer.Render(text, voice, 22050, 1, samples);
+        return samples;
+    }
+
+    [Theory]
+    [InlineData(VoiceEngine.Formant)]
+    [InlineData(VoiceEngine.Babble)]
+    public void LowerConsonantHissIsQuieterAtWordStartsAndDefaultIsUnchanged(VoiceEngine engine)
+    {
+        var voice = VoiceBank.DefaultProfile(engine);
+        var loud = Say("Hello there do", voice);
+        var soft = Say("Hello there do", voice with { ConsonantHiss = 0 });
+        Assert.Equal(loud, Say("Hello there do", voice with { ConsonantHiss = 1 }));
+        Assert.NotEqual(loud, soft);
+        // The first sound ("h") is mostly noise, so it loses most of its energy.
+        var window = 22050 / 40;
+        Assert.True(Rms(soft, 0, window) < Rms(loud, 0, window) * (engine == VoiceEngine.Formant ? 0.8 : 1));
+    }
+
+    [Fact]
+    public void ReduceStaticLowersConsonantHiss()
+    {
+        var voice = VoiceBank.DefaultProfile(VoiceEngine.Formant);
+        Assert.True(VoiceFixes.Apply(voice, VoiceFix.ReduceStatic).ConsonantHiss < voice.ConsonantHiss);
+    }
+}

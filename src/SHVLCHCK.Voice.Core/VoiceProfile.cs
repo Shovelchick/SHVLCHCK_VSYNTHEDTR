@@ -57,6 +57,7 @@ public enum VoiceEngine
 /// <param name="FormantScale">For formant speech, the size of the voice's throat: 1 is average, below 1 is a bigger, deeper robot and above 1 a smaller, squeakier one. Ignored by babble.</param>
 /// <param name="Declination">For formant speech, how far the pitch drifts down over a phrase, as a part of the pitch: 0 stays level, 0.2 is a natural fall, more is a weary voice. Ignored by babble.</param>
 /// <param name="Accent">For formant speech, how far the pitch lifts on a word's stressed syllable, as a part of the pitch: 0 is a flat monotone, 0.12 is natural, more is excited. Ignored by babble.</param>
+/// <param name="ConsonantHiss">How much of the rushing and bursting noise of consonants (such as h, th, s, t and d) is heard, from 0 (none) to 1 (all of it, as it always was). Lower is a smoother, less static-filled voice.</param>
 /// <param name="Jitter">For formant speech, how unevenly each cycle of the voice is timed, as a part of the cycle: 0 is a machine-perfect buzz, 0.008 is a healthy voice, 0.03 is hoarse. Ignored by babble.</param>
 public sealed record VoiceProfile(
     float BasePitchHertz,
@@ -74,7 +75,8 @@ public sealed record VoiceProfile(
     float FormantScale = 1,
     float Declination = 0.2f,
     float Accent = 0.12f,
-    float Jitter = 0.008f)
+    float Jitter = 0.008f,
+    float ConsonantHiss = 1)
 {
     /// <summary>Checks that every number is in the range the synthesizer can use.</summary>
     /// <param name="name">The voice's name in the file, used in the error message.</param>
@@ -102,6 +104,7 @@ public sealed record VoiceProfile(
         Check(Declination is >= 0 and <= 0.6f, nameof(Declination), "0 to 0.6");
         Check(Accent is >= 0 and <= 0.5f, nameof(Accent), "0 to 0.5");
         Check(Jitter is >= 0 and <= 0.05f, nameof(Jitter), "0 to 0.05");
+        Check(ConsonantHiss is >= 0 and <= 1, nameof(ConsonantHiss), "0 to 1");
         return this;
     }
 }

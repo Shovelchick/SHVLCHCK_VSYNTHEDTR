@@ -360,6 +360,8 @@ public static class FormantSynthesizer
 
             // A pause keeps the formants where they were and lets everything fall silent.
             Phone target = sound ? PhoneOf(unit.Phoneme) : new Phone(_firstHertz, _secondHertz, _thirdHertz, 0, 0, _hissHertz, 0, 0, 0.01f, 0);
+            // Squared, because the ear hears hiss in steps of loudness: half the setting is a quarter of the noise.
+            target = target with { Hiss = target.Hiss * voice.ConsonantHiss * voice.ConsonantHiss };
             float loudness = target.Loudness;
             if (vowel && unit.Stress == SpeechStress.Reduced)
             {

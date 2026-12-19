@@ -9,6 +9,7 @@
     <PackageReference Include="xunit.v3" />
     <PackageReference Include="xunit.runner.visualstudio" />
     <Using Include="Xunit" />
+    <Using Include="SHVLCHCK.Voice.Core" />
   </ItemGroup>
   <ItemGroup>
     <ProjectReference Include="../../src/SHVLCHCK.Voice.Synth/SHVLCHCK.Voice.Synth.csproj" />

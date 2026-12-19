@@ -145,7 +145,7 @@ public static class BabbleSynthesizer
         float pitch = voice.BasePitchHertz * (1 + voice.PitchVariance * UnitFrom(hash & 0xFFFF));
         float bend = question ? MathF.Max(voice.Glide, QuestionBend) : voice.Glide * UnitFrom(hash >> 16);
         (float first, float second, bool breathy) = Formants(letter);
-        float noiseAmount = Math.Min(1, voice.NoiseFraction * (breathy ? 3 : 1));
+        float noiseAmount = Math.Min(1, voice.NoiseFraction * (breathy ? 1 + 2 * voice.ConsonantHiss * voice.ConsonantHiss : 1));
         var one = new Resonator(first, FirstFormantBandwidth, sampleRate);
         var two = new Resonator(second, SecondFormantBandwidth, sampleRate);
         uint noise = hash | 1;
